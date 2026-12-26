@@ -2,6 +2,8 @@
 
 Full stack developer and UI/UX designer from Mukerian, Punjab.
 
+**Live website:** https://daljit-portfolio.vercel.app
+
 A night world of code in 3D. Each project floats up as a big screen while you scroll.
 Made with React, Three.js and Vite.
 
