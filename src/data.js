@@ -27,5 +27,5 @@ rows:[['Experience',[['Cognifyz Technologies','Web development intern'],['Skill 
 export const links=[['LinkedIn','https://www.linkedin.com/in/daljit-kaur-8a44b1351/'],['GitHub','https://github.com/daljitkaur0129']]
 export const email='daljitkaur0329@gmail.com'
 export const FIRST=2, LAST=FIRST+projects.length-1
-export const chapters=[['About',1],['The work',FIRST],['Skills',LAST+1],['Journey',LAST+2],['Contact',LAST+3]]
+export const chapters=[['About',1],['The work',FIRST],['Skills',LAST+1],['Journey',LAST+2],['Contact me',LAST+3]]
 export const STOPS=LAST+4
