@@ -8,21 +8,6 @@ const Links=()=><div className="row">{links.map(([t,h])=><Out key={t} href={h} c
 
 const P=({i,stop,name,children})=><section className={`panel ${name} ${stop===i?'on':''}`} inert={stop!==i}>{children}</section>
 
-/* no server needed: it opens the visitor's own email with everything filled in */
-function Contact(){
-  const [name,setName]=useState(''),[msg,setMsg]=useState(''),[note,setNote]=useState('')
-  const send=e=>{e.preventDefault();const su=encodeURIComponent(`Message from ${name.trim()}`),body=encodeURIComponent(`${msg.trim()}\n\n${name.trim()}`)
-    if(matchMedia('(pointer:coarse)').matches)location.href=`mailto:${email}?subject=${su}&body=${body}`
-    else open(`https://mail.google.com/mail/?view=cm&fs=1&to=${email}&su=${su}&body=${body}`,'_blank','noopener')
-    setNote('Your message is ready in your email. Press Send there.')}
-  const copy=()=>navigator.clipboard?.writeText(email).then(()=>setNote('Email address copied.'),()=>setNote(email))
-  return <><h2>Contact me</h2><p className="lead">Have a project, a job or a question? Write to me.</p>
-    <form onSubmit={send}><label>Your name<input value={name} onChange={e=>setName(e.target.value)} required maxLength={80} autoComplete="name"/></label>
-      <label>Your message<textarea value={msg} onChange={e=>setMsg(e.target.value)} required maxLength={1200} rows={3}/></label>
-      <div className="row"><button className="pill solid">Send message</button><Links/></div></form>
-    <p className="direct"><a href={`mailto:${email}`}>{email}</a><button onClick={copy}>Copy</button></p><small role="status">{note||'Send opens your email with the message ready.'}</small></>
-}
-
 const REST=.9
 
 export default function App(){
@@ -36,7 +21,7 @@ export default function App(){
     history.scrollRestoration='manual'
     let w;try{w=world.current=createWorld(canvas.current,{onReady:()=>setTimeout(()=>setReady(true),Math.max(0,2100-performance.now())),onOpen:i=>projects[i].live&&open(projects[i].live,'_blank','noopener'),onDance:()=>setWow(n=>n+1)})}catch(e){console.warn(e);setFlat(true);setReady(true);return}
     const s=()=>{const v=at();w.go(v);ring.current?.style.setProperty('--p',Math.min(1,scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)));if(v>.12)setScrolled(true);document.body.classList.toggle('about-on',Math.round(v)===1);setStop(Math.round(v))};s();addEventListener('scroll',s,{passive:true})
-    const key=e=>{if(e.target.closest?.('input,textarea')||dlg.current?.open||e.target.closest?.('a,button')&&e.key===' ')return
+    const key=e=>{if(dlg.current?.open||e.target.closest?.('a,button')&&e.key===' ')return
       const d={ArrowDown:1,ArrowRight:1,PageDown:1,' ':1,ArrowUp:-1,ArrowLeft:-1,PageUp:-1}[e.key];if(d){e.preventDefault();goTo(Math.min(STOPS-1,Math.max(0,Math.round(at())+d)))}}
     addEventListener('keydown',key)
     return()=>{removeEventListener('scroll',s);removeEventListener('keydown',key);w.dispose()}
@@ -50,18 +35,18 @@ export default function App(){
     <canvas ref={canvas} className="world" aria-hidden="true"/><div className={`shade ${stop>LAST&&stop<STOPS-1?"deep":stop===1?"abt":""}`} aria-hidden="true"/>
     <div className={`loader ${ready?'done':''}`} role="status"><pre><b>const</b> <i>daljit</i> = <u>designer</u> + <u>developer</u></pre><span/></div>
     <header><button className="brand" onClick={()=>goTo(0)}><b>DK</b><span>Daljit Kaur</span></button>
-      <div className="tools"><button className="cta" aria-current={stop===STOPS-1||undefined} onClick={()=>goTo(STOPS-1)}>Contact<i> me</i></button><button aria-pressed={on} onClick={()=>{sound(!on);setOn(!on)}}>Sound {on?'on':'off'}</button>
+      <div className="tools"><button aria-pressed={on} onClick={()=>{sound(!on);setOn(!on)}}>Sound {on?'on':'off'}</button>
       <button className="burger" aria-expanded={menu} onClick={()=>setMenu(!menu)}>{menu?'Close':'Menu'}</button></div></header>
-    <nav className={menu?'open':''} aria-label="Chapters">{chapters.map(([t,i])=><button key={t} className={i===STOPS-1?'last':undefined} aria-current={chapter===t||undefined} onClick={()=>goTo(i)}>{t}</button>)}
+    <nav className={menu?'open':''} aria-label="Chapters">{chapters.map(([t,i])=><button key={t} aria-current={chapter===t||undefined} onClick={()=>goTo(i)}>{t}</button>)}
       <button onClick={()=>{setMenu(false);dlg.current.showModal()}}>All projects</button></nav>
     <main style={{height:`${(STOPS+REST)*85}vh`}}>
-      <P stop={stop} i={0} name="hero"><h1>I design it,<br/><em>then I build it.</em></h1><p className="who"><b>Daljit Kaur</b>Full stack developer <i>/</i> UI/UX designer</p><div className="row"><button className="pill solid" onClick={()=>goTo(FIRST)}>See the work</button><button className="pill" onClick={()=>goTo(STOPS-1)}>Contact me</button></div></P>
+      <P stop={stop} i={0} name="hero"><h1>I design it,<br/><em>then I build it.</em></h1><p className="who"><b>Daljit Kaur</b>Full stack developer <i>/</i> UI/UX designer</p><button className="pill solid" onClick={()=>goTo(FIRST)}>See the work</button></P>
       <P stop={stop} i={1} name="about"><h2>About me</h2><p className="lead">{about.lead}</p><div className="tabs">{['Me',...about.rows.map(r=>r[2]||r[0])].map((t,i)=><button key={t} aria-pressed={tab===i} onClick={()=>setTab(i)}>{t}</button>)}</div><p className={tab===0?'sel':undefined}>{about.text}</p><dl className={tab?'sel':undefined}>{about.rows.map(([k,v],i)=><div key={k} className={tab===i+1?'sel':undefined} style={{'--i':i}}><dt>{k}</dt><dd>{v.map(([a,b])=><span key={a}><b>{a}</b>{b}</span>)}</dd></div>)}</dl><Links/></P>
       {projects.map((p,i)=><P key={p.id} stop={stop} i={i+FIRST} name="work"><div className="tag" style={{color:p.color}}>{i+1} of {projects.length}<span>{p.tags}</span></div><h2>{p.title}</h2><p>{p.text}</p>
         <div className="row">{p.live&&<Out href={p.live} className="pill solid">View live</Out>}{p.code&&<Out href={p.code} className="pill">Code</Out>}{!p.live&&!p.code&&<small>Private project, link coming soon</small>}</div></P>)}
       <P stop={stop} i={LAST+1} name="skills"><h2>What I work with</h2><dl>{skills.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></P>
       <P stop={stop} i={LAST+2} name="journey"><h2>My journey</h2><ol>{journey.map(([d,t,w])=><li key={d}><time>{d}</time><b>{t}</b><span>{w}</span></li>)}</ol></P>
-      <P stop={stop} i={LAST+3} name="contact"><Contact/></P>
+      <P stop={stop} i={LAST+3} name="contact"><h2>Let’s make<br/><em>something good.</em></h2><a className="mail" href={`mailto:${email}`}>{email}</a><Links/><small>Designed and built by Daljit Kaur, Mukerian, Punjab</small></P>
     </main>
     <div className={`hint ${stop<2&&ready?'on':''} ${stop===1?'drag':''}`} aria-hidden="true">{stop===1?'Drag her to spin':'Tap the dancer'}</div>
     <button ref={ring} className={`ring ${ready?'on':''} ${scrolled?'':'first'} ${stop===STOPS-1?'full':''}`} aria-label={stop===STOPS-1?'Back to the top':'Scroll to the next part'} onClick={()=>goTo(stop===STOPS-1?0:stop+1)}>
